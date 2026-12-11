@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="LTES 认知涌现可视化 · 原生单页原型：节点/边、隐性点、支点显形、回看模式。">
+  <title>LTES · 认知涌现可视化</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-tab="main" aria-label="回到主视图">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-text">
+          <strong>LTES</strong>
+          <small>认知涌现可视化</small>
+        </span>
+        <span class="brand-version">M0</span>
+      </button>
+
+      <nav class="stepper" role="tablist" aria-label="视图导航">
+        <button class="step is-active" role="tab" aria-selected="true" data-tab="main">
+          <span class="step-index">01</span><span class="step-name">主视图</span>
+        </button>
+        <button class="step" role="tab" aria-selected="false" data-tab="record">
+          <span class="step-index">02</span><span class="step-name">记录</span>
+        </button>
+        <button class="step" role="tab" aria-selected="false" data-tab="replay">
+          <span class="step-index">03</span><span class="step-name">回看</span>
+        </button>
+        <button class="step" role="tab" aria-selected="false" data-tab="settings">
+          <span class="step-index">04</span><span class="step-name">设置</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="save-indicator" id="saveIndicator" title="所有数据仅保存在本机浏览器">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="saveText">本地存储</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="main">
+    <!-- 主视图 -->
+    <section class="view is-active" id="view-main" data-view="main">
+      <div class="view-head">
+        <p class="eyebrow"><span class="eyebrow-index">01</span> 主视图 <span class="eyebrow-sep">/</span> F1–F9</p>
+        <h1>把输入与连接，摊在同一张图上</h1>
+        <p class="lede">源头、获得点、输出与隐性点按原样呈现；支点由连接密度显形。没有判断、没有提醒，只有你记录下来的结构与时间。</p>
+        <div class="meta-row">
+          <span class="meta-chip">离线本机</span>
+          <span class="meta-chip">可导出 JSON</span>
+          <span class="meta-chip" id="nodeCountBadge">节点 0</span>
+        </div>
+      </div>
+
+      <div class="view-actions">
+        <span class="autosave-note">修改后自动保存到本机浏览器</span>
+        <div class="actions-right">
+          <button class="btn btn-ghost" id="btnLoadDemo" type="button">载入示例数据</button>
+          <button class="btn btn-ghost" id="btnImport" type="button">导入 JSON</button>
+          <button class="btn btn-ghost" id="btnExport" type="button">导出 JSON</button>
+          <button class="btn btn-ghost btn-danger-ghost" id="btnClearAll" type="button">清除数据</button>
+          <button class="btn btn-ghost" id="btnOpenEdge" type="button" onclick="window.LTES.Bindings.openEdgeModal()">建立关联边</button>
+          <button class="btn btn-primary" id="btnOpenRecord" type="button">
+            新建记录
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <div class="card canvas-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">结构画布</h2>
+                <p class="card-sub">无中心网络视图：点击节点查看详情；实线为显性边，虚线涉及隐性点；支点以光晕加重。</p>
+              </div>
+              <div class="canvas-legend" aria-label="图例">
+                <span class="legend-pill"><i class="lg-dot lg-source"></i>源头</span>
+                <span class="legend-pill"><i class="lg-dot lg-acq"></i>获得点</span>
+                <span class="legend-pill"><i class="lg-dot lg-out"></i>输出</span>
+                <span class="legend-pill"><i class="lg-dot lg-implicit"></i>隐性点</span>
+              </div>
+            </div>
+            <div class="canvas-toolbar">
+              <label class="filter-label" for="filterTypes">类型</label>
+              <select id="filterTypes" class="filter-select" aria-label="按类型筛选">
+                <option value="">全部类型</option>
+                <option value="source">源头</option>
+                <option value="acquisition">获得点</option>
+                <option value="output">输出</option>
+                <option value="implicit">隐性点</option>
+              </select>
+              <span class="filter-label">领域</span>
+              <div class="chips filter-chips" id="filterDomains"></div>
+              <div class="canvas-zoom" aria-label="画布视图控制">
+                <label class="zoom-label" for="layoutSpread">离散</label>
+                <select id="layoutSpread" class="spread-select" aria-label="结构离散程度">
+                  <option value="compact">紧凑</option>
+                  <option value="balanced" selected>均衡</option>
+                  <option value="loose">松散</option>
+                </select>
+                <span class="zoom-sep" aria-hidden="true"></span>
+                <button class="icon-btn" id="btnZoomOut" type="button" aria-label="缩小">−</button>
+                <span class="zoom-level" id="zoomLevel">100%</span>
+                <button class="icon-btn" id="btnZoomIn" type="button" aria-label="放大">＋</button>
+                <button class="icon-btn" id="btnZoomReset" type="button" aria-label="重置">重置</button>
+                <button class="icon-btn" id="btnExportJpg" type="button" aria-label="导出 JPG" title="导出画布为 JPG">导出JPG</button>
+              </div>
+            </div>
+            <div class="canvas-wrap" id="canvasWrap">
+              <svg id="treeSvg" role="img" aria-label="认知结构树形画布"></svg>
+              <div class="canvas-empty" id="canvasEmpty" hidden>
+                <p class="empty-title">还没有节点</p>
+                <p class="micro">从「新建记录」开始，或先载入示例数据看看结构如何显形。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="domainViewCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">领域占比</h2>
+                <p class="card-sub">派生视图；未定部分仅进分母。</p>
+              </div>
+            </div>
+            <div class="domain-view">
+              <div id="domainChart" class="domain-chart" aria-label="领域占比图"></div>
+              <div class="domain-meta">
+                <div id="snapshotTotals" class="micro">累计投入：—</div>
+                <div id="domainUndNote" class="micro">未定 0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-side">
+          <div class="card side-panel" id="sidePanel">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">节点详情</h2>
+                <p class="card-sub">表述、关联理由、上下游溯源、密度指标。</p>
+              </div>
+            </div>
+            <div id="nodeDetailBody" class="micro">点击画布中的节点查看详情。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 记录视图 -->
+    <section class="view" id="view-record" data-view="record">
+      <div class="view-head">
+        <div class="eyebrow"><span class="eyebrow-index">F2</span><span class="eyebrow-sep">/</span><span>F1</span></div>
+        <h1>新建记录</h1>
+        <p class="lede">创建源头、获得点或输出；无上级引用时系统自动生成隐性点占位，创建不被阻断。</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="recordFormTitle">记录表单</div>
+
+            <div class="card-sub" id="recordFormSub">三要素默认继承上级快照；用户逐项调整后保存。</div>
+          </div>
+        </div>
+        <form id="recordForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="rfType">节点类型</label>
+              <select id="rfType">
+                <option value="source">源头</option>
+                <option value="acquisition">获得点</option>
+                <option value="output">输出</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rfType2">源头类型（仅源头）</label>
+              <select id="rfType2"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rfStatement">表述</label>
+              <input id="rfStatement" type="text" placeholder="一句话概括这一记录">
+            </div>
+            <div class="field">
+              <label class="field-label" for="rfDomains">领域<span class="field-hint">（可多选）</span></label>
+              <div class="chips" id="rfDomains"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rfInputRefs">上级输出引用（仅获得点/输出）</label>
+              <div class="chip-checks" id="rfInputRefs"></div>
+            </div>
+            <div class="field">
+              <label class="field-label">三要素快照<span class="field-hint">（权重分配，总和按 100% 归一化）</span></label>
+              <div class="snap-grid">
+                <label>精力<input id="rfEnergy" type="number" min="0" step="1" placeholder="0"></label>
+                <label>时间<input id="rfTime" type="number" min="0" step="1" placeholder="0"></label>
+                <label>金钱<input id="rfMoney" type="number" min="0" step="1" placeholder="0"></label>
+              </div>
+              <div class="snap-hint">当前分配：<span id="snapPreview">0% / 0% / 0%</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rfDetail">补充说明</label>
+              <textarea id="rfDetail" placeholder="可选"></textarea>
+            </div>
+            <div id="recordFormError" class="field-hint"></div>
+            <div class="view-actions" style="margin-top:8px;padding-top:16px;">
+              <span class="autosave-note">保存后自动写入本机浏览器</span>
+              <div class="actions-right">
+                <button class="btn btn-ghost" type="button" id="btnRecordEditCancel" hidden>取消编辑</button>
+                <button class="btn btn-ghost" type="button" id="btnRecordCancel">返回主视图</button>
+                <button class="btn btn-primary" type="submit" id="btnRecordSubmit">保存记录</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="edgeManageCard">
+        <div class="card-head">
+          <div>
+            <div class="card-title">关联边管理</div>
+            <div class="card-sub">直接在此建立、修改或删除关联边；与主视图的「建立关联边」共用同一份数据。</div>
+          </div>
+        </div>
+        <form id="edgeManageForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="emFrom">起点节点</label>
+              <select id="emFrom"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="emTo">终点节点</label>
+              <select id="emTo"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="emNote">关联理由<span class="field-hint">（必填）</span></label>
+              <input id="emNote" type="text" placeholder="写下这条关联的原因">
+            </div>
+          </div>
+          <div id="edgeManageError" class="field-hint"></div>
+          <div class="view-actions" style="margin-top:8px;padding-top:16px;">
+            <span class="autosave-note" id="edgeManageMode">新建关联边</span>
+            <div class="actions-right">
+              <button class="btn btn-ghost" type="button" id="emCancelEdit" hidden>取消修改</button>
+              <button class="btn btn-primary" type="submit" id="emSubmit">保存边</button>
+            </div>
+          </div>
+        </form>
+        <div class="edge-manage-list" id="edgeManageList"></div>
+      </div>
+
+      <div class="card" id="recordListCard">
+        <div class="card-head">
+          <div>
+            <div class="card-title">已有记录</div>
+            <div class="card-sub">查找、修改或删除已建立的记录；删除节点会同时移除关联边。</div>
+          </div>
+        </div>
+        <div class="record-list-tools">
+          <input id="recordSearch" type="text" placeholder="搜索表述、类型或领域">
+          <select id="recordFilterType" aria-label="按类型筛选">
+            <option value="">全部类型</option>
+            <option value="source">源头</option>
+            <option value="acquisition">获得点</option>
+            <option value="output">输出</option>
+            <option value="implicit">隐性点</option>
+          </select>
+          <span class="record-count" id="recordCount">0 条</span>
+        </div>
+        <div id="recordList" class="record-list"></div>
+      </div>
+    </section>
+
+    <!-- 回看视图 -->
+    <section class="view" id="view-replay" data-view="replay">
+      <div class="view-head">
+        <div class="eyebrow"><span class="eyebrow-index">F7</span><span class="eyebrow-sep">/</span><span>P0</span></div>
+        <h1>回看模式</h1>
+        <p class="lede">按时间轴并置呈现：创建时间、之前输入痕迹、之后连接上来的经历与著作，无因果标注。</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">选择显形支点</div>
+            <div class="card-sub">仅支点可进入回看；隐性点创建/接通时间并置显示。</div>
+          </div>
+        </div>
+        <select id="replayPivotSelect" aria-label="选择支点"></select>
+        <div id="replayBody" class="micro">选择一个支点查看时间轴。</div>
+      </div>
+    </section>
+
+    <!-- 设置视图 -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="view-head">
+        <div class="eyebrow"><span class="eyebrow-index">F5 / F8</span><span class="eyebrow-sep">/</span><span>F9</span></div>
+        <h1>设置</h1>
+        <p class="lede">权重配置、支点阈值、继承策略；所有设置仅保存在本机。</p>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">权重默认</div>
+              <div class="card-sub">节点类型在领域占比中的默认权重；顺序：获得点 &gt; 输出 &gt; 源头。</div>
+            </div>
+          </div>
+          <div class="range-grid-compact">
+            <div class="range-field"><div class="range-head"><label for="wSrc">源头</label><output id="wSrcOut">1</output></div><input id="wSrc" type="range" min="0" max="10" step="0.5"></div>
+            <div class="range-field"><div class="range-head"><label for="wOut">输出</label><output id="wOutOut">2</output></div><input id="wOut" type="range" min="0" max="10" step="0.5"></div>
+            <div class="range-field"><div class="range-head"><label for="wAcq">获得点</label><output id="wAcqOut">3</output></div><input id="wAcq" type="range" min="0" max="10" step="0.5"></div>
+          </div>
+          <div class="range-field" style="margin-top:16px"><div class="range-head"><label for="implicitW">隐性点权重</label><output id="implicitWOut">0.1</output></div><input id="implicitW" type="range" min="0" max="3" step="0.05"></div>
+          <div class="micro" style="margin-top:6px">隐性点按该权重计入占比；调 0 后完全不包含隐性点。</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">支点阈值</div>
+              <div class="card-sub">三项指标同时超过阈值才视觉加重为支点。</div>
+            </div>
+          </div>
+          <div class="range-grid-compact">
+            <div class="range-field"><div class="range-head"><label for="ptEdge">关联边数量</label><output id="ptEdgeOut">2</output></div><input id="ptEdge" type="range" min="0" max="10" step="1"></div>
+            <div class="range-field"><div class="range-head"><label for="ptCross">跨领域边数量</label><output id="ptCrossOut">1</output></div><input id="ptCross" type="range" min="0" max="10" step="1"></div>
+            <div class="range-field"><div class="range-head"><label for="ptCited">被引用数量</label><output id="ptCitedOut">1</output></div><input id="ptCited" type="range" min="0" max="10" step="1"></div>
+          </div>
+          <div class="micro" style="margin-top:16px">阈值同时满足时节点为"支点"：变大、加深、光晕。</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">继承策略</div>
+            </div>
+          </div>
+          <select id="inheritStrategy">
+            <option value="average">平均（第一版固定）</option>
+          </select>
+          <div class="micro" style="margin-top:8px">多个上级时取三要素快照平均值。</div>
+        </div>
+
+        <div class="card" id="localSyncCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">本地目录实时保存</div>
+              <div class="card-sub">可选。授权一个本地目录后，每次保存都会自动写入其中的 <code>lras-data.json</code>。目录句柄保存在 IndexedDB，刷新后可能需要重新授权。</div>
+            </div>
+            <span class="badge" id="localSyncBadge">未绑定</span>
+          </div>
+          <div class="local-sync">
+            <div class="local-sync-status">
+              <strong id="localSyncTitle">未绑定本地目录</strong>
+              <p class="micro" id="localSyncDetail">建议选择项目内的 <code>date/</code> 目录。浏览器只会在 localhost / HTTPS 下开放该能力。</p>
+              <p class="micro" id="localSyncMeta">最近同步：尚未同步</p>
+              <p class="micro" id="localSyncError" hidden></p>
+            </div>
+            <div class="sync-actions">
+              <button class="btn btn-primary btn-block" id="btnPickDir" type="button">选择本地目录</button>
+              <button class="btn btn-ghost btn-block" id="btnGrantDir" type="button" hidden>重新授权写入</button>
+              <button class="btn btn-ghost btn-block" id="btnSyncNow" type="button" hidden>立即同步一次</button>
+              <button class="link-btn" id="btnUnbindDir" type="button" hidden>解除绑定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>LTES M0 纯前端原型</span><span class="footer-sep">·</span><span>数据仅保存在本机浏览器</span>
+    </div>
+  </footer>
+
+  <!-- 边表单弹窗 -->
+  <div class="modal-mask" id="edgeModalMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="建立关联边">
+      <div class="modal-head">
+        <div class="card-title">建立关联边</div>
+        <button class="icon-btn" id="edgeModalClose" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="edgeForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="edgeFrom">起点节点</label>
+          <select id="edgeFrom"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="edgeTo">终点节点</label>
+          <select id="edgeTo"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="edgeNote">关联理由<span class="field-hint">（必填）</span></label>
+          <textarea id="edgeNote" placeholder="写下这条关联的原因"></textarea>
+        </div>
+        <div id="edgeFormError" class="field-hint"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">保存边</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" hidden accept=".json">
+
+  <!-- toast -->
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/util.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/fs-sync.js"></script>
+  <script src="js/demoData.js"></script>
+  <script src="js/commands.js"></script>
+  <script src="js/selectors.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/bindings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
