@@ -1,0 +1,25 @@
+{
+  "_schema": "ltes-m0",
+  "_version": "1.0.0",
+  "_syncAt": "",
+  "data": {
+    "nodes": [],
+    "edges": [],
+    "settings": {
+      "pivotThresholds": {
+        "edgeCount": 2,
+        "crossDomainEdgeCount": 1,
+        "citedByCount": 1
+      },
+      "domainWeightDefaults": {
+        "source": 1,
+        "acquisition": 3,
+        "output": 2
+      },
+      "domainWeightsByUser": {},
+      "implicitWeight": 0.1,
+      "snapshotInheritStrategy": "average",
+      "layoutSpread": "balanced"
+    }
+  }
+}

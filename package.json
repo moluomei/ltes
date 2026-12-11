@@ -1,0 +1,10 @@
+{
+  "name": "ltes-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LTES 认知涌现可视化 · offline, dependency-free cognitive emergence prototype",
+  "scripts": {
+    "test": "node tests/model.test.js && node tests/calc.test.js && node tests/store.test.js",
+    "check": "for f in js/*.js tests/*.js; do node --check \"$f\" || exit 1; done"
+  }
+}
